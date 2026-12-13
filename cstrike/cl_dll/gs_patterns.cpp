@@ -24,13 +24,31 @@
 // "mov dword ptr [absolute], eax" with the accumulator moffs form. Verify
 // with dumpbin /disasm on the first cloud build; if a future assembler emits
 // 89 05 instead, the JumpSpectator pattern will not match.
+//
+// gHUD resolution detail (reverse-engineered from GSClient steam_api.dll,
+// resolver 0x1d25380 -> scan 0x1d258e0): it first searches the whole module
+// image for the FIRST occurrence of the string "czero" and uses that
+// address as an anchor; it then scans for a dword equal to the anchor
+// immediately followed by the pattern B9 <&gHUD> E8 rel32 85 C0, and reads
+// gHUD from the B9 operand. So the push in GS_Pattern_GHud must reference
+// whichever "czero" comes first in the image. cn-build-4 failed because
+// the pooled "czero" literal in .rdata (from gHUD.IsGame("czero") call
+// sites) preceded our private copy in .data, so the anchor never matched
+// our block. Two countermeasures below:
+//  1. Our copy lives in a .text subsection, ahead of .rdata, making it
+//     the first "czero" in the image and therefore the anchor.
+//  2. GS_Pattern_GHudCall() is a plain C++ gHUD.IsGame("czero") call,
+//     which references the pooled literal; if the compiler emits the
+//     push/mov ecx/call/test shape, that site matches the pooled anchor
+//     even if (1) does not hold.
 #include "hud.h"
 #include "gs_patterns.h"
 
+#pragma section( ".text$gs", read, execute )
+extern "C" __declspec( allocate( ".text$gs" ) ) const char g_gsPatternCzero[] = "czero";
+
 extern "C"
 {
-
-char g_gsPatternCzero[] = "czero";
 int g_gsPatternA = 0;
 int g_gsPatternB = 0;
 int g_gsPatternC = 0;
@@ -130,6 +148,15 @@ extern "C" __declspec(naked) void GS_Pattern_ScrollTextUpB()
 	}
 }
 
+// Plain C++ shape referencing the pooled "czero" literal (see header note).
+// Never called in practice; kept alive by the anchor gate below.
+__declspec( noinline ) int GS_Pattern_GHudCall()
+{
+	if ( gHUD.IsGame( "czero" ) )
+		return 1;
+	return 0;
+}
+
 #pragma optimize( "", on )
 
 extern "C"
@@ -148,6 +175,7 @@ void GS_Patterns_Anchor()
 {
 	if ( g_gsPatternGate == 0x47535054 )	// 'GSPT', never true
 	{
+		GS_Pattern_GHudCall();
 		GS_Pattern_GHud();
 		GS_Pattern_JumpSpectator( 0, 0, 0, 0, 0, 0, 0 );
 		GS_Pattern_ScrollTextUpA();
