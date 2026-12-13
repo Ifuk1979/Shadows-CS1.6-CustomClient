@@ -324,6 +324,8 @@
     <ClCompile Include="..\..\cstrike\cl_dll\gs_patterns.cpp">
       <ObjectFileName>$(IntDir)cstrike_cl_dll_gs_patterns_cpp.obj</ObjectFileName>
       <PREfastLogFile>$(IntDir)cstrike_cl_dll_gs_patterns_cpp.nativecodeanalysis.xml</PREfastLogFile>
+      <!-- naked __asm pattern blocks must not go through LTCG -->
+      <WholeProgramOptimization>false</WholeProgramOptimization>
     </ClCompile>
     <ClCompile Include="..\..\cstrike\cl_dll\ScenarioStatus.cpp">
       <ObjectFileName>$(IntDir)cstrike_cl_dll_ScenarioStatus_cpp.obj</ObjectFileName>
