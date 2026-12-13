@@ -1,0 +1,48 @@
+# Shadows CS 1.6 client - Chinese / GSClient (RAZER) build.
+# Paste this file into the fork as .github/workflows/build.yml
+# (the cn branch already carries the v143 / SDK 10.0.22621 downgrade).
+name: Build Shadows CN client
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [cn]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build client.dll (Release|Win32)
+        run: msbuild projects\vs2026\cstrike_cdll.vcxproj /p:Configuration=Release /p:Platform=Win32 /m /v:minimal
+
+      - name: Show Steam imports (must not list SteamInternal_*)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $dumpbin = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio\2022\*\VC\Tools\MSVC\*\bin\Hostx64\x86\dumpbin.exe" | Select-Object -First 1
+          & $dumpbin.FullName /imports bin\Win32\Release\cstrike\cl_dlls\client.dll | Select-String -Pattern 'steam|Steam'
+
+      - name: Upload client.dll artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadows-cn-client
+          path: bin/Win32/Release/cstrike/cl_dlls/client.dll
+          if-no-files-found: error
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cn-build-${{ github.run_number }}
+          name: Shadows CN build ${{ github.run_number }}
+          body: |
+            Chinese / GSClient (RAZER) compatible client.dll, built from the cn branch.
+            Replace cstrike/cl_dlls/client.dll (keep a backup of the original).
+          files: bin/Win32/Release/cstrike/cl_dlls/client.dll
