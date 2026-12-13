@@ -50,13 +50,9 @@ void* GS_Pattern_ReturnPtr()
 
 } // extern "C"
 
-// thiscall thunk to the real CHud::IsGame (ecx = this, one stack argument,
-// callee cleans): the gHUD block below calls this so the shape matches the
-// original "push \"czero\" / mov ecx, offset gHUD / call CHud::IsGame".
-int __thiscall GS_Pattern_IsGameThunk( CHud* self, const char* game )
-{
-	return self->IsGame( game );
-}
+// Note: the gHUD block calls GS_Pattern_ReturnPtr (any rel32 call target
+// matches the wildcard); a __thiscall free-function thunk is ill-formed
+// (C3865), and the block is never executed anyway.
 
 #pragma optimize( "", off )
 
@@ -66,7 +62,7 @@ extern "C" __declspec(naked) void GS_Pattern_GHud()
 	{
 		push offset g_gsPatternCzero	// 68 imm32  ("czero")
 		mov ecx, offset gHUD			// B9 imm32  (&gHUD)
-		call GS_Pattern_IsGameThunk		// E8 rel32
+		call GS_Pattern_ReturnPtr		// E8 rel32
 		test eax, eax					// 85 C0
 		ret
 	}
