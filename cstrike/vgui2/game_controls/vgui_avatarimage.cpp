@@ -2,8 +2,7 @@
 #include "iviewport.h"
 #include "vgui_controls/Controls.h"
 #include "vgui/ISurface.h"
-#include "isteamfriends.h"
-#include "isteamutils.h"
+#include "gs_steam_compat.h"
 #include <stdlib.h>
 
 CAvatarImage::CAvatarImage( vgui2::IImage* blockedImage, vgui2::IImage* friendImage )
@@ -32,16 +31,16 @@ void CAvatarImage::ClearAvatarSteamID()
 bool CAvatarImage::SetAvatarSteamID( CSteamID steamID )
 {
 	ClearAvatarSteamID();
-	if ( SteamFriends() && SteamUtils() )
+	if ( GS_SteamFriends() && GS_SteamUtils() )
 	{
 		m_SteamID = steamID;
-		int image = SteamFriends()->GetMediumFriendAvatar( steamID );
+		int image = GS_SteamFriends()->GetMediumFriendAvatar( steamID );
 		uint32 width, height;
-		if ( SteamUtils()->GetImageSize( image, &width, &height ) )
+		if ( GS_SteamUtils()->GetImageSize( image, &width, &height ) )
 		{
 			unsigned int size = 4 * height * width;
 			unsigned char* rgba = (unsigned char*)malloc( size );
-			if ( SteamUtils()->GetImageRGBA( image, rgba, (int)size ) )
+			if ( GS_SteamUtils()->GetImageRGBA( image, rgba, (int)size ) )
 				InitFromRGBA( rgba, (int)width, (int)height );
 			free( rgba );
 		}
@@ -62,11 +61,11 @@ void CAvatarImage::InitFromRGBA( const unsigned char* rgba, int width, int heigh
 
 void CAvatarImage::UpdateFriendStatus()
 {
-	if ( m_SteamID.IsValid() && SteamFriends() && SteamUtils() )
+	if ( m_SteamID.IsValid() && GS_SteamFriends() && GS_SteamUtils() )
 	{
 		m_bBlockedFriend = false;
 		m_bFriend = false;
-		EFriendRelationship relationship = SteamFriends()->GetFriendRelationship( m_SteamID );
+		EFriendRelationship relationship = GS_SteamFriends()->GetFriendRelationship( m_SteamID );
 		if ( relationship == k_EFriendRelationshipIgnored || relationship == k_EFriendRelationshipIgnoredFriend
 			|| relationship == k_EFriendRelationshipBlocked )
 			m_bBlockedFriend = true;
@@ -151,7 +150,7 @@ void CAvatarImagePanel::SetPlayer( int player, vgui2::IImage* blockedImage, vgui
 {
 	if ( GetImage() )
 		( (CAvatarImage*)GetImage() )->ClearAvatarSteamID();
-	if ( player && SteamUtils() )
+	if ( player && GS_SteamUtils() )
 	{
 		VGuiLibraryPlayer_t info = gViewPortInterface->GetClientDllInterface()->CallEnghudGetPlayerInfo( player );
 		if ( info.m_nSteamID )

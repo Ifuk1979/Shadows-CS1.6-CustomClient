@@ -24,7 +24,7 @@
 #include "../public/game_controls/iviewport.h"
 #include "../public/UtlVector.h"
 #include "../../engine/controls.h"
-#include "../../external/steamworks/isteamfriends.h"
+#include "gs_steam_compat.h"
 #include "VGUI/chatwindow.h"
 #include "misc_features.h"
 #include <wchar.h>
@@ -435,16 +435,16 @@ void CHudSayText::SayTextPrint( const char* text, int, int client, char* arg1, c
 	if ( (unsigned int)( client - 1 ) < MAX_PLAYERS )
 	{
 		gEngfuncs.pfnGetPlayerInfo( client, &g_PlayerInfoList[client] );
-		if ( SteamFriends() )
+		if ( GS_SteamFriends() )
 		{
-			EFriendRelationship relationship = SteamFriends()->GetFriendRelationship( CSteamID( g_PlayerInfoList[client].m_nSteamID ) );
+			EFriendRelationship relationship = GS_SteamFriends()->GetFriendRelationship( CSteamID( g_PlayerInfoList[client].m_nSteamID ) );
 			if ( relationship == k_EFriendRelationshipBlocked || relationship == k_EFriendRelationshipIgnored
 				|| relationship == k_EFriendRelationshipIgnoredFriend )
 				return;
 		}
 	}
 	else
-		SteamFriends();
+		GS_SteamFriends();
 	int line;
 	for ( line = 0; line < MAX_LINES && *g_sayTextLine[line].GetText(); line++ )
 		;

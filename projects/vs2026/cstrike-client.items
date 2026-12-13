@@ -317,6 +317,14 @@
       <ObjectFileName>$(IntDir)cstrike_cl_dll_saytext_cpp.obj</ObjectFileName>
       <PREfastLogFile>$(IntDir)cstrike_cl_dll_saytext_cpp.nativecodeanalysis.xml</PREfastLogFile>
     </ClCompile>
+    <ClCompile Include="..\..\cstrike\cl_dll\gs_steam_compat.cpp">
+      <ObjectFileName>$(IntDir)cstrike_cl_dll_gs_steam_compat_cpp.obj</ObjectFileName>
+      <PREfastLogFile>$(IntDir)cstrike_cl_dll_gs_steam_compat_cpp.nativecodeanalysis.xml</PREfastLogFile>
+    </ClCompile>
+    <ClCompile Include="..\..\cstrike\cl_dll\gs_patterns.cpp">
+      <ObjectFileName>$(IntDir)cstrike_cl_dll_gs_patterns_cpp.obj</ObjectFileName>
+      <PREfastLogFile>$(IntDir)cstrike_cl_dll_gs_patterns_cpp.nativecodeanalysis.xml</PREfastLogFile>
+    </ClCompile>
     <ClCompile Include="..\..\cstrike\cl_dll\ScenarioStatus.cpp">
       <ObjectFileName>$(IntDir)cstrike_cl_dll_ScenarioStatus_cpp.obj</ObjectFileName>
       <PREfastLogFile>$(IntDir)cstrike_cl_dll_ScenarioStatus_cpp.nativecodeanalysis.xml</PREfastLogFile>
@@ -833,6 +841,8 @@
     <ClInclude Include="..\..\cstrike\cl_dll\global_consts.h" />
     <ClInclude Include="..\..\cstrike\cl_dll\health.h" />
     <ClInclude Include="..\..\cstrike\cl_dll\hud.h" />
+    <ClInclude Include="..\..\cstrike\cl_dll\gs_steam_compat.h" />
+    <ClInclude Include="..\..\cstrike\cl_dll\gs_patterns.h" />
     <ClInclude Include="..\..\cstrike\cl_dll\hud_iga.h" />
     <ClInclude Include="..\..\cstrike\cl_dll\hud_iface.h" />
     <ClInclude Include="..\..\cstrike\cl_dll\hud_spectator.h" />

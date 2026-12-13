@@ -16,6 +16,8 @@
 // radar; stretched 4:3 on a screen that is not wider than 4:3. Each list marks its default choice "(Default)"; Use Defaults sets every tab back to the defaults (written on
 // OK / Apply like any change). The defaults here are the cvars' registration values (vismods.cpp, radar2.cpp,
 // ammo.cpp, hud.cpp): keep them in step.
+// Chinese UI text below is written as GBK byte escapes (\x..) so the source stays plain ASCII;
+// VGUI converts narrow strings from the ANSI code page (CP936), so they display as Chinese there.
 #include "hud.h"
 #include "cl_util.h"
 #include "IBaseUI.h"
@@ -48,6 +50,7 @@
 #include "../radar2.h"
 #include "../stretch_view.h"
 #include "autorate_panel.h"
+#include "../gs_patterns.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -70,51 +73,51 @@ struct Choice
 };
 
 const Choice kColors[] = {
-	{ "Red", "255 0 0" }, { "Orange", "255 128 0" }, { "Yellow", "255 255 0" }, { "Green", "0 255 0" },
-	{ "Cyan", "0 255 255" }, { "Blue", "0 0 255" }, { "Purple", "160 0 255" }, { "Pink", "255 0 200" },
-	{ "White", "255 255 255" },
+	{ "\xBA\xEC", "255 0 0" }, { "\xB3\xC8", "255 128 0" }, { "\xBB\xC6", "255 255 0" }, { "\xC2\xCC", "0 255 0" },
+	{ "\xC7\xE0", "0 255 255" }, { "\xC0\xB6", "0 0 255" }, { "\xD7\xCF", "160 0 255" }, { "\xB7\xDB", "255 0 200" },
+	{ "\xB0\xD7", "255 255 255" },
 };
 // cl_headcolor (vismods.cpp): off, or the team colours' choices
 const Choice kHeadColors[] = {
-	{ "Off", "0" }, { "Red", "255 0 0" }, { "Orange", "255 128 0" }, { "Yellow", "255 255 0" }, { "Green", "0 255 0" },
-	{ "Cyan", "0 255 255" }, { "Blue", "0 0 255" }, { "Purple", "160 0 255" }, { "Pink", "255 0 200" },
-	{ "White", "255 255 255" },
+	{ "\xB9\xD8", "0" }, { "\xBA\xEC", "255 0 0" }, { "\xB3\xC8", "255 128 0" }, { "\xBB\xC6", "255 255 0" }, { "\xC2\xCC", "0 255 0" },
+	{ "\xC7\xE0", "0 255 255" }, { "\xC0\xB6", "0 0 255" }, { "\xD7\xCF", "160 0 255" }, { "\xB7\xDB", "255 0 200" },
+	{ "\xB0\xD7", "255 255 255" },
 };
 // cl_weaponmodels (vismods.cpp): the game's weapon models, CS 1.5's (models/shadows/retail) or the beta's
 // (models/shadows/beta); a weapon the set has no model for keeps the game's. Numbered 0, 1, 2 in this order for the
 // preview (CPlayerPreview::SetWeapons)
-const Choice kWeaponSets[] = { { "Original", "original" }, { "Retail", "retail" }, { "Beta", "beta" } };
+const Choice kWeaponSets[] = { { "\xD4\xAD\xB0\xE6", "original" }, { "\xD5\xFD\xCA\xBD\xB0\xE6", "retail" }, { "\xB2\xE2\xCA\xD4\xB0\xE6", "beta" } };
 // cl_playermodels (vismods.cpp): the game's player models, CS 1.0's (models/shadows/retail/player) or the beta's
 // (models/shadows/beta/player); a model the set has none of keeps the game's. Numbered 0, 1, 2 in this order for the
 // preview (CPlayerPreview::SetPlayers)
-const Choice kPlayerSets[] = { { "Original", "original" }, { "Retail", "retail" }, { "Beta", "beta" } };
+const Choice kPlayerSets[] = { { "\xD4\xAD\xB0\xE6", "original" }, { "\xD5\xFD\xCA\xBD\xB0\xE6", "retail" }, { "\xB2\xE2\xCA\xD4\xB0\xE6", "beta" } };
 // cl_fontstyle (fontstyle.cpp): the game's fonts, or the WON engine's - menus in CS 1.5's fonts, chat in its lettering
-const Choice kFontStyles[] = { { "Original", "original" }, { "WON", "won" } };
-const Choice kRadarStyle[] = { { "Enhanced Radar", "1" }, { "Classic radar", "0" } };
-const Choice kRadarSize[] = { { "Small", "120" }, { "Medium", "150" }, { "Large", "200" }, { "Very large", "260" } };
+const Choice kFontStyles[] = { { "\xD4\xAD\xB0\xE6", "original" }, { "WON", "won" } };
+const Choice kRadarStyle[] = { { "\xD4\xF6\xC7\xBF\xC0\xD7\xB4\xEF", "1" }, { "\xBE\xAD\xB5\xE4\xC0\xD7\xB4\xEF", "0" } };
+const Choice kRadarSize[] = { { "\xD0\xA1", "120" }, { "\xD6\xD0", "150" }, { "\xB4\xF3", "200" }, { "\xCC\xD8\xB4\xF3", "260" } };
 // cl_radar_range (radar2.cpp): world units from the middle to the edge
-const Choice kRadarRange[] = { { "Closer", "450" }, { "Close", "600" }, { "Normal", "1000" }, { "Far", "1600" } };
+const Choice kRadarRange[] = { { "\xBA\xDC\xBD\xFC", "450" }, { "\xBD\xFC", "600" }, { "\xD5\xFD\xB3\xA3", "1000" }, { "\xD4\xB6", "1600" } };
 const Choice kRadarAlpha[] = { { "50%", "0.5" }, { "70%", "0.7" }, { "85%", "0.85" }, { "100%", "1" } };
 // hud_color: "r g b", the animated "rainbow" / "christmas", or "dynamic" (health and money by how much there is) (see
 // HudColorRGB in hud.cpp)
 const Choice kHudColors[] = {
-	{ "Orange", "255 160 0" }, { "White", "255 255 255" }, { "Red", "255 0 0" }, { "Green", "0 255 0" },
-	{ "Yellow", "255 255 0" }, { "Cyan", "0 255 255" }, { "Crimson", "220 20 60" },
-	{ "Rainbow", "rainbow" }, { "Dynamic", "dynamic" }, { "Christmas", "christmas" },
+	{ "\xB3\xC8", "255 160 0" }, { "\xB0\xD7", "255 255 255" }, { "\xBA\xEC", "255 0 0" }, { "\xC2\xCC", "0 255 0" },
+	{ "\xBB\xC6", "255 255 0" }, { "\xC7\xE0", "0 255 255" }, { "\xC9\xEE\xBA\xEC", "220 20 60" },
+	{ "\xB2\xCA\xBA\xE7", "rainbow" }, { "\xB6\xAF\xCC\xAC", "dynamic" }, { "\xCA\xA5\xB5\xAE", "christmas" },
 };
 // cl_menubackground (menu_background.cpp): "auto" goes round the three, a minute each
-const Choice kMenuBackgrounds[] = { { "Auto", "auto" }, { "Original", "original" }, { "Beta", "beta" }, { "Retail", "retail" } };
+const Choice kMenuBackgrounds[] = { { "\xD7\xD4\xB6\xAF", "auto" }, { "\xD4\xAD\xB0\xE6", "original" }, { "\xB2\xE2\xCA\xD4\xB0\xE6", "beta" }, { "\xD5\xFD\xCA\xBD\xB0\xE6", "retail" } };
 // cl_weather_type (z_weather.cpp): on every map, outdoors
-const Choice kWeathers[] = { { "None", "0" }, { "Rain", "1" }, { "Snow", "2" } };
+const Choice kWeathers[] = { { "\xCE\xDE", "0" }, { "\xD3\xEA", "1" }, { "\xD1\xA9", "2" } };
 // cl_bobstyle (view.cpp): the weapon's bob - Half-Life's with the WON tilt, the Steam versions' without it, or Half-Life 2's
 // with Source's weapon lag
-const Choice kBobStyles[] = { { "WON", "won" }, { "Retail", "retail" }, { "Source", "source" } };
+const Choice kBobStyles[] = { { "WON", "won" }, { "\xD5\xFD\xCA\xBD\xB0\xE6", "retail" }, { "Source", "source" } };
 // cl_crosshair_color: the game's own five (the Multiplayer options' list), white and more; any other colour with the
 // red / green / blue sliders
 const Choice kCrosshairColors[] = {
-	{ "Green", "50 250 50" }, { "Red", "250 50 50" }, { "Blue", "50 50 250" }, { "Yellow", "250 250 50" },
-	{ "Light blue", "50 250 250" }, { "White", "255 255 255" }, { "Pink", "255 0 255" }, { "Purple", "160 0 255" },
-	{ "Orange", "255 128 0" },
+	{ "\xC2\xCC", "50 250 50" }, { "\xBA\xEC", "250 50 50" }, { "\xC0\xB6", "50 50 250" }, { "\xBB\xC6", "250 250 50" },
+	{ "\xC7\xB3\xC0\xB6", "50 250 250" }, { "\xB0\xD7", "255 255 255" }, { "\xB7\xDB", "255 0 255" }, { "\xD7\xCF", "160 0 255" },
+	{ "\xB3\xC8", "255 128 0" },
 };
 
 #define COUNT_OF( a ) ( (int)( sizeof( a ) / sizeof( ( a )[0] ) ) )
@@ -249,79 +252,79 @@ bool IsOption( const Row& row )
 
 // the needs index of the team colours is the check box's row (1, under the header)
 const Row kModelRows[] = {
-	MakeHeader( "Visibility" ),
-	MakeToggle( "Solid team colors", "cl_teamcolors", "0" ),
-	MakeList( "Terrorist color", "cl_teamcolor_t", "255 0 0", kColors, COUNT_OF( kColors ), true, 1 ),
-	MakeList( "CT color", "cl_teamcolor_ct", "0 0 255", kColors, COUNT_OF( kColors ), true, 1 ),
-	MakeList( "VIP color", "cl_teamcolor_vip", "255 255 0", kColors, COUNT_OF( kColors ), true, 1 ),
-	MakeList( "Head color", "cl_headcolor", "0", kHeadColors, COUNT_OF( kHeadColors ), true, 1 ),	// with solid team colors
-	MakeNote( "Players, weapons and bodies in one flat color per team." ),
-	MakeHeader( "Style" ),
-	MakeList( "Players", "cl_playermodels", "original", kPlayerSets, COUNT_OF( kPlayerSets ), true ),
-	MakeList( "Weapons", "cl_weaponmodels", "original", kWeaponSets, COUNT_OF( kWeaponSets ), true ),
+	MakeHeader( "\xBF\xC9\xBC\xFB\xD0\xD4" ),
+	MakeToggle( "\xB4\xBF\xC9\xAB\xB6\xD3\xCE\xE9\xD1\xD5\xC9\xAB", "cl_teamcolors", "0" ),
+	MakeList( "\xBF\xD6\xB2\xC0\xB7\xD6\xD7\xD3\xD1\xD5\xC9\xAB", "cl_teamcolor_t", "255 0 0", kColors, COUNT_OF( kColors ), true, 1 ),
+	MakeList( "CT" "\xD1\xD5\xC9\xAB", "cl_teamcolor_ct", "0 0 255", kColors, COUNT_OF( kColors ), true, 1 ),
+	MakeList( "VIP" "\xD1\xD5\xC9\xAB", "cl_teamcolor_vip", "255 255 0", kColors, COUNT_OF( kColors ), true, 1 ),
+	MakeList( "\xCD\xB7\xB2\xBF\xD1\xD5\xC9\xAB", "cl_headcolor", "0", kHeadColors, COUNT_OF( kHeadColors ), true, 1 ),	// with solid team colors
+	MakeNote( "\xCD\xE6\xBC\xD2\xA1\xA2\xCE\xE4\xC6\xF7\xBA\xCD\xCA\xAC\xCC\xE5\xB0\xB4\xB6\xD3\xCE\xE9\xCF\xD4\xCA\xBE\xCE\xAA\xB5\xA5\xD2\xBB\xB4\xBF\xC9\xAB\xA1\xA3" ),
+	MakeHeader( "\xB7\xE7\xB8\xF1" ),
+	MakeList( "\xCD\xE6\xBC\xD2", "cl_playermodels", "original", kPlayerSets, COUNT_OF( kPlayerSets ), true ),
+	MakeList( "\xCE\xE4\xC6\xF7", "cl_weaponmodels", "original", kWeaponSets, COUNT_OF( kWeaponSets ), true ),
 	// vismods.cpp: a server's own player and weapon models drawn as the game's (and so in the sets above)
-	WithNote( MakeToggle( "Override server models", "cl_overridemodels", "0" ),
-		"Keeps your chosen player and weapon models when a server forces its own custom ones." ),
+	WithNote( MakeToggle( "\xB8\xB2\xB8\xC7\xB7\xFE\xCE\xF1\xC6\xF7\xC4\xA3\xD0\xCD", "cl_overridemodels", "0" ),
+		"\xB7\xFE\xCE\xF1\xC6\xF7\xC7\xBF\xD6\xC6\xCA\xB9\xD3\xC3\xD7\xD4\xB6\xA8\xD2\xE5\xC4\xA3\xD0\xCD\xCA\xB1\xA3\xAC\xC8\xD4\xB1\xA3\xC1\xF4\xC4\xE3\xD1\xA1\xD4\xF1\xB5\xC4\xCD\xE6\xBC\xD2\xBA\xCD\xCE\xE4\xC6\xF7\xC4\xA3\xD0\xCD\xA1\xA3" ),
 };
 const Row kRadarRows[] = {
-	MakeList( "Radar", "cl_radar_square", "1", kRadarStyle, COUNT_OF( kRadarStyle ), false ),
+	MakeList( "\xC0\xD7\xB4\xEF", "cl_radar_square", "1", kRadarStyle, COUNT_OF( kRadarStyle ), false ),
 	// these four only change the enhanced (square map) radar (radar2.cpp)
-	MakeList( "Size", "cl_radar_size", "150", kRadarSize, COUNT_OF( kRadarSize ), false, 0 ),
-	MakeList( "Range", "cl_radar_range", "1000", kRadarRange, COUNT_OF( kRadarRange ), false, 0 ),
-	MakeList( "Map opacity", "cl_radar_alpha", RADAR_MAP_OPACITY_DEFAULT, kRadarAlpha, COUNT_OF( kRadarAlpha ), false, 0 ),
-	MakeToggle( "Radar rotation", "cl_radar_rotate", "1", 0 ),
+	MakeList( "\xB3\xDF\xB4\xE7", "cl_radar_size", "150", kRadarSize, COUNT_OF( kRadarSize ), false, 0 ),
+	MakeList( "\xB7\xB6\xCE\xA7", "cl_radar_range", "1000", kRadarRange, COUNT_OF( kRadarRange ), false, 0 ),
+	MakeList( "\xB5\xD8\xCD\xBC\xB2\xBB\xCD\xB8\xC3\xF7\xB6\xC8", "cl_radar_alpha", RADAR_MAP_OPACITY_DEFAULT, kRadarAlpha, COUNT_OF( kRadarAlpha ), false, 0 ),
+	MakeToggle( "\xC0\xD7\xB4\xEF\xD0\xFD\xD7\xAA", "cl_radar_rotate", "1", 0 ),
 };
 // the FX tab: the look of the HUD, menus and world
 const Row kFxRows[] = {
-	MakeList( "HUD color", "hud_color", HUD_COLOR_DEFAULT, kHudColors, COUNT_OF( kHudColors ), true ),
-	MakeList( "Menu background", "cl_menubackground", "auto", kMenuBackgrounds, COUNT_OF( kMenuBackgrounds ), true ),
-	MakeList( "Font style", "cl_fontstyle", "original", kFontStyles, COUNT_OF( kFontStyles ), true ),
-	MakeList( "Weather", "cl_weather_type", "0", kWeathers, COUNT_OF( kWeathers ), false ),	// hud.cpp
-	MakeList( "Bobbing style", "cl_bobstyle", "won", kBobStyles, COUNT_OF( kBobStyles ), true ),
-	WithNote( MakeToggle( "No sky", "cl_nosky", "0" ), "No sky draws the sky solid black." ),
+	MakeList( "HUD" "\xD1\xD5\xC9\xAB", "hud_color", HUD_COLOR_DEFAULT, kHudColors, COUNT_OF( kHudColors ), true ),
+	MakeList( "\xB2\xCB\xB5\xA5\xB1\xB3\xBE\xB0", "cl_menubackground", "auto", kMenuBackgrounds, COUNT_OF( kMenuBackgrounds ), true ),
+	MakeList( "\xD7\xD6\xCC\xE5\xB7\xE7\xB8\xF1", "cl_fontstyle", "original", kFontStyles, COUNT_OF( kFontStyles ), true ),
+	MakeList( "\xCC\xEC\xC6\xF8", "cl_weather_type", "0", kWeathers, COUNT_OF( kWeathers ), false ),	// hud.cpp
+	MakeList( "\xBB\xCE\xB6\xAF\xB7\xE7\xB8\xF1", "cl_bobstyle", "won", kBobStyles, COUNT_OF( kBobStyles ), true ),
+	WithNote( MakeToggle( "\xCE\xDE\xCC\xEC\xBF\xD5", "cl_nosky", "0" ), "\xCE\xDE\xCC\xEC\xBF\xD5\xCA\xB1\xCC\xEC\xBF\xD5\xCF\xD4\xCA\xBE\xCE\xAA\xB4\xBF\xBA\xDA\xC9\xAB\xA1\xA3" ),
 	// stretch_view.cpp: nothing to stretch on a 4:3 screen
-	WithNote( WidescreenOnly( MakeToggle( "Stretched 4:3", "cl_stretch43", "0" ) ), "Enable 4:3 stretched feeling on 16:9" ),
+	WithNote( WidescreenOnly( MakeToggle( "4:3" "\xC0\xAD\xC9\xEC", "cl_stretch43", "0" ) ), "\xD4\xDA" "16:9" "\xC6\xC1\xC4\xBB\xC9\xCF\xC6\xF4\xD3\xC3" "4:3" "\xC0\xAD\xC9\xEC\xD0\xA7\xB9\xFB" ),
 };
 // the Misc tab: Auto-rate (auto_rate.cpp: the network settings tuned to the server, its readout under it), the other
 // radio and server plugins' texts off, demos recorded on their own and old ones deleted (misc_features.cpp;
 // Auto-delete only with Auto-record on: needs row 6)
-const Choice kDemoAges[] = { { "5 days", "5" }, { "15 days", "15" }, { "30 days", "30" }, { "60 days", "60" },
-	{ "Never", "0" } };
+const Choice kDemoAges[] = { { "5" "\xCC\xEC", "5" }, { "15" "\xCC\xEC", "15" }, { "30" "\xCC\xEC", "30" }, { "60" "\xCC\xEC", "60" },
+	{ "\xB4\xD3\xB2\xBB", "0" } };
 const Row kMiscRows[] = {
-	MakeHeader( "Network" ),
-	WithReadout( MakeToggle( "Auto-rate", "cl_autorate", "0" ) ),
-	MakeHeader( "Messages" ),
-	WithNote( MakeToggle( "Disable radio", "cl_disableradio", "0" ), "Disables radio sounds and notifications." ),
-	WithNote( MakeToggle( "Hide AMXX texts", "cl_hideamxx", "0" ),
-		"Hides server plugins' adverts, repeated notices and info boards; replies to you stay." ),
-	MakeHeader( "Demos" ),
-	MakeToggle( "Auto-record demos", "cl_autorecord", "0" ),
-	MakeList( "Auto-delete", "cl_autorecord_delete", "30", kDemoAges, COUNT_OF( kDemoAges ), false, 6 ),
+	MakeHeader( "\xCD\xF8\xC2\xE7" ),
+	WithReadout( MakeToggle( "\xD7\xD4\xB6\xAF\xCB\xD9\xC2\xCA", "cl_autorate", "0" ) ),
+	MakeHeader( "\xCF\xFB\xCF\xA2" ),
+	WithNote( MakeToggle( "\xBD\xFB\xD3\xC3\xCE\xDE\xCF\xDF\xB5\xE7", "cl_disableradio", "0" ), "\xBD\xFB\xD3\xC3\xCE\xDE\xCF\xDF\xB5\xE7\xC9\xF9\xD2\xF4\xBA\xCD\xCD\xA8\xD6\xAA\xA1\xA3" ),
+	WithNote( MakeToggle( "\xD2\xFE\xB2\xD8" "AMXX" "\xCE\xC4\xB1\xBE", "cl_hideamxx", "0" ),
+		"\xD2\xFE\xB2\xD8\xB7\xFE\xCE\xF1\xC6\xF7\xB2\xE5\xBC\xFE\xB5\xC4\xB9\xE3\xB8\xE6\xA1\xA2\xD6\xD8\xB8\xB4\xCD\xA8\xD6\xAA\xBA\xCD\xD0\xC5\xCF\xA2\xB0\xE5\xA3\xBB\xB7\xA2\xB8\xF8\xC4\xE3\xB5\xC4\xBB\xD8\xB8\xB4\xB1\xA3\xC1\xF4\xA1\xA3" ),
+	MakeHeader( "\xC2\xBC\xCF\xF1" ),
+	MakeToggle( "\xD7\xD4\xB6\xAF\xC2\xBC\xD6\xC6\xC2\xBC\xCF\xF1", "cl_autorecord", "0" ),
+	MakeList( "\xD7\xD4\xB6\xAF\xC9\xBE\xB3\xFD", "cl_autorecord_delete", "30", kDemoAges, COUNT_OF( kDemoAges ), false, 6 ),
 };
 // the crosshair (ammo.cpp, crosshair_draw.cpp); cl_dynamiccrosshair is registered in hud.cpp. Laid out under the
 // preview banner in three columns (LayoutBanner): its shape, its colour, how it behaves.
 const Row kCrosshairRows[] = {
 	// left: the shape (its size is the length: cl_crosshair_size stays "auto", ammo.cpp)
-	InColumn( MakeHeader( "Shape" ), 0 ),
-	MakeSlider( "Length", "cl_crosshair_length", "0", -5, 15, VALUE_SIGNED, 0 ),
-	MakeSlider( "Thickness", "cl_crosshair_thickness", "1", 1, 8, VALUE_PLAIN, 0 ),
-	MakeSlider( "Gap", "cl_crosshair_gap", "0", -8, 16, VALUE_SIGNED, 0 ),
-	MakeSlider( "Outline", "cl_crosshair_outline", "0", 0, 3, VALUE_OFF_ZERO, 0 ),
-	MakeSlider( "Center dot", "cl_crosshair_dot", "0", 0, 8, VALUE_OFF_ZERO, 0 ),
+	InColumn( MakeHeader( "\xD0\xCE\xD7\xB4" ), 0 ),
+	MakeSlider( "\xB3\xA4\xB6\xC8", "cl_crosshair_length", "0", -5, 15, VALUE_SIGNED, 0 ),
+	MakeSlider( "\xB4\xD6\xCF\xB8", "cl_crosshair_thickness", "1", 1, 8, VALUE_PLAIN, 0 ),
+	MakeSlider( "\xBC\xE4\xBE\xE0", "cl_crosshair_gap", "0", -8, 16, VALUE_SIGNED, 0 ),
+	MakeSlider( "\xC3\xE8\xB1\xDF", "cl_crosshair_outline", "0", 0, 3, VALUE_OFF_ZERO, 0 ),
+	MakeSlider( "\xD6\xD0\xD0\xC4\xB5\xE3", "cl_crosshair_dot", "0", 0, 8, VALUE_OFF_ZERO, 0 ),
 	// middle: the colour
-	InColumn( MakeHeader( "Color" ), 1 ),
-	MakeList( "Preset", "cl_crosshair_rgb", "50 250 50", kCrosshairColors, COUNT_OF( kCrosshairColors ), true, -1, 1 ),
-	MakeColorPart( "Red", "cl_crosshair_rgb", 0, 1 ),
-	MakeColorPart( "Green", "cl_crosshair_rgb", 1, 1 ),
-	MakeColorPart( "Blue", "cl_crosshair_rgb", 2, 1 ),
-	MakeSlider( "Opacity", "cl_crosshair_alpha", "0", 0, 255, VALUE_ALPHA, 1 ),
+	InColumn( MakeHeader( "\xD1\xD5\xC9\xAB" ), 1 ),
+	MakeList( "\xD4\xA4\xC9\xE8", "cl_crosshair_rgb", "50 250 50", kCrosshairColors, COUNT_OF( kCrosshairColors ), true, -1, 1 ),
+	MakeColorPart( "\xBA\xEC", "cl_crosshair_rgb", 0, 1 ),
+	MakeColorPart( "\xC2\xCC", "cl_crosshair_rgb", 1, 1 ),
+	MakeColorPart( "\xC0\xB6", "cl_crosshair_rgb", 2, 1 ),
+	MakeSlider( "\xB2\xBB\xCD\xB8\xC3\xF7\xB6\xC8", "cl_crosshair_alpha", "0", 0, 255, VALUE_ALPHA, 1 ),
 	// right: how it behaves
-	InColumn( MakeHeader( "Behavior" ), 2 ),
-	InColumn( MakeToggle( "Translucent", "cl_crosshair_additive", "1" ), 2 ),
-	InColumn( MakeToggle( "T shape", "cl_crosshair_t", "0" ), 2 ),
-	InColumn( MakeToggle( "Widen when moving", "cl_dynamiccrosshair", "1" ), 2 ),
-	InColumn( MakeToggle( "Widen when shooting", "cl_crosshair_recoil", "1" ), 2 ),
-	InColumn( MakeToggle( "Sniper rifle crosshair", "cl_crosshair_sniper", "0" ), 2 ),
+	InColumn( MakeHeader( "\xD0\xD0\xCE\xAA" ), 2 ),
+	InColumn( MakeToggle( "\xB0\xEB\xCD\xB8\xC3\xF7", "cl_crosshair_additive", "1" ), 2 ),
+	InColumn( MakeToggle( "T" "\xD0\xCE", "cl_crosshair_t", "0" ), 2 ),
+	InColumn( MakeToggle( "\xD2\xC6\xB6\xAF\xCA\xB1\xC0\xA9\xC9\xA2", "cl_dynamiccrosshair", "1" ), 2 ),
+	InColumn( MakeToggle( "\xBF\xAA\xC7\xB9\xCA\xB1\xC0\xA9\xC9\xA2", "cl_crosshair_recoil", "1" ), 2 ),
+	InColumn( MakeToggle( "\xBE\xD1\xBB\xF7\xC7\xB9\xD7\xBC\xD0\xC7", "cl_crosshair_sniper", "0" ), 2 ),
 };
 
 bool ParseColor( const char* text, int rgb[3] )
@@ -385,24 +388,34 @@ int Clamp( int value, int low, int high )
 	return value < low ? low : value > high ? high : value;
 }
 
-// 'text' in lines no wider than 'wide' in 'font', broken at spaces (a word wider than a line stays whole): a label then
-// shows every line, where one line too long for it would end in "..." (and a label's own wrapping needs its size
-// before it can say how tall it is)
+// 'text' in lines no wider than 'wide' in 'font', broken at spaces and between double-byte (GBK) characters
+// (an ASCII word wider than a line stays whole): a label then shows every line, where one line too long for it
+// would end in "..." (and a label's own wrapping needs its size before it can say how tall it is). The UI
+// strings in this file are Chinese written as GBK byte escapes (VGUI converts narrow text from the ANSI
+// code page, CP936 on a Chinese system); a double-byte character is measured with a full-width reference
+// glyph (CJK glyphs share one advance in these fonts) and is never split across lines.
 std::string WrapText( vgui2::HFont font, const std::string& text, int wide )
 {
 	if ( !font || wide <= 0 )
 		return text;
 	auto widthOf = [font]( const std::string& s ) {
 		int total = 0;
-		for ( unsigned char ch : s )
+		for ( size_t i = 0; i < s.size(); i++ )
 		{
+			int character = (unsigned char)s[i];
+			if ( character >= 0x80 && i + 1 < s.size() )
+			{
+				character = 0x4E2D;	// a full-width CJK glyph stands in for any double-byte character
+				i++;
+			}
 			int a = 0, b = 0, c = 0;
-			vgui2::surface()->GetCharABCwide( font, ch, a, b, c );
+			vgui2::surface()->GetCharABCwide( font, character, a, b, c );
 			total += a + b + c;
 		}
 		return total;
 	};
 	std::string out, line;
+	bool spaceBefore = false;
 	size_t i = 0;
 	while ( i < text.size() )
 	{
@@ -410,24 +423,37 @@ std::string WrapText( vgui2::HFont font, const std::string& text, int wide )
 		{
 			out += line + "\n";
 			line.clear();
+			spaceBefore = false;
 			i++;
 			continue;
 		}
-		size_t end = text.find_first_of( " \n", i );
-		if ( end == std::string::npos )
-			end = text.size();
-		const std::string word = text.substr( i, end - i );
-		const std::string tried = line.empty() ? word : line + " " + word;
+		if ( text[i] == ' ' )
+		{
+			spaceBefore = true;
+			i++;
+			continue;
+		}
+		// one unit: a double-byte character, or a run of ASCII up to a space / newline / double-byte lead
+		size_t end = i;
+		if ( (unsigned char)text[i] >= 0x80 && i + 1 < text.size() )
+			end = i + 2;
+		else
+		{
+			while ( end < text.size() && text[end] != ' ' && text[end] != '\n'
+				&& (unsigned char)text[end] < 0x80 )
+				end++;
+		}
+		const std::string unit = text.substr( i, end - i );
+		const std::string tried = line.empty() ? unit : line + ( spaceBefore ? " " : "" ) + unit;
 		if ( !line.empty() && widthOf( tried ) > wide )
 		{
 			out += line + "\n";
-			line = word;
+			line = unit;
 		}
 		else
 			line = tried;
+		spaceBefore = false;
 		i = end;
-		while ( i < text.size() && text[i] == ' ' )
-			i++;
 	}
 	return out + line;
 }
@@ -715,7 +741,7 @@ public:
 			{
 				std::string label = row.choices[k].label;
 				if ( SameValue( row, row.defaultValue, row.choices[k].value ) )
-					label += " (Default)";
+					label += "\xA3\xA8\xC4\xAC\xC8\xCF\xA3\xA9";
 				const int id = c.combo->AddItem( label.c_str(), NULL );
 				SetItemValue( c, id, row.choices[k].value );
 				if ( active < 0 && SameValue( row, current, row.choices[k].value ) )
@@ -724,7 +750,7 @@ public:
 			if ( HasColorParts( i ) )
 			{
 				// any other colour, made with the sliders
-				c.customId = c.combo->AddItem( "Custom", NULL );
+				c.customId = c.combo->AddItem( "\xD7\xD4\xB6\xA8\xD2\xE5", NULL );
 				SetItemValue( c, c.customId, current[0] ? current : row.defaultValue );
 				if ( active < 0 )
 					active = c.customId;
@@ -733,7 +759,7 @@ public:
 			{
 				// a value set in the console: keep it as the selected entry
 				char text[96];
-				snprintf( text, sizeof( text ), "Custom (%s)", current );
+				snprintf( text, sizeof( text ), "\xD7\xD4\xB6\xA8\xD2\xE5" " (%s)", current );
 				active = c.combo->AddItem( text, NULL );
 				SetItemValue( c, active, current );
 			}
@@ -1357,11 +1383,11 @@ private:
 		const int value = c.slider->GetValue();
 		char text[16];
 		if ( m_pRows[index].valueText == VALUE_OFF_ZERO && value == 0 )
-			snprintf( text, sizeof( text ), "Off" );
+			snprintf( text, sizeof( text ), "\xB9\xD8" );
 		else if ( m_pRows[index].valueText == VALUE_ALPHA )
 		{
 			if ( value <= 0 )
-				snprintf( text, sizeof( text ), "Fade" );
+				snprintf( text, sizeof( text ), "\xB5\xAD\xB3\xF6" );
 			else
 				snprintf( text, sizeof( text ), "%d%%", Larger( ( value * 100 + 127 ) / 255, 1 ) );
 		}
@@ -1660,7 +1686,7 @@ public:
 		SetScheme( "BaseUI" );
 		SetHDProportional( true );
 		SetBounds( 0, 0, GetProportionalScaledValue( kDialogWide ), GetProportionalScaledValue( kDialogTall ) );
-		SetTitle( "Advanced", true );
+		SetTitle( "\xB8\xDF\xBC\xB6\xC9\xE8\xD6\xC3", true );
 		SetCloseSound( "sound/UI/launch_dnmenu1.wav" );	// the X, like the game's own windows (OptionsDialog.cpp)
 		SetDeleteSelfOnClose( false );
 		SetSizeable( true );
@@ -1669,26 +1695,26 @@ public:
 
 		m_pPages[0] = new CAdvancedPage( this, "Models", kModelRows, COUNT_OF( kModelRows ), NULL );	// its note is a row
 		m_pPages[1] = new CAdvancedPage( this, "Radar", kRadarRows, COUNT_OF( kRadarRows ),
-			"Size, range, opacity and rotation are for the enhanced radar." );
+			"\xB3\xDF\xB4\xE7\xA1\xA2\xB7\xB6\xCE\xA7\xA1\xA2\xB2\xBB\xCD\xB8\xC3\xF7\xB6\xC8\xBA\xCD\xD0\xFD\xD7\xAA\xBD\xF6\xB6\xD4\xD4\xF6\xC7\xBF\xC0\xD7\xB4\xEF\xD3\xD0\xD0\xA7\xA1\xA3" );
 		m_pPages[2] = new CAdvancedPage( this, "FX", kFxRows, COUNT_OF( kFxRows ), NULL );
 		m_pPages[3] = new CAdvancedPage( this, "Crosshair", kCrosshairRows, COUNT_OF( kCrosshairRows ), NULL );
 		m_pPages[4] = new CAdvancedPage( this, "Misc", kMiscRows, COUNT_OF( kMiscRows ),
-			"Auto-delete removes only auto-recorded demos." );
+			"\xD7\xD4\xB6\xAF\xC9\xBE\xB3\xFD\xBD\xF6\xC9\xBE\xB3\xFD\xD7\xD4\xB6\xAF\xC2\xBC\xD6\xC6\xB5\xC4\xC2\xBC\xCF\xF1\xA1\xA3" );
 		m_pAbout = new CAboutPage( this, "About" );	// the client and its author (about_page.cpp)
 		m_pPages[0]->AddPlayerPreview();
 		m_pPages[1]->AddRadarPreview();
 		m_pPages[3]->AddCrosshairPreview();
 		// the tabs in their order (the first is the one shown when the window opens)
-		AddPage( m_pPages[3], "Crosshair" );
-		AddPage( m_pPages[0], "Models" );
-		AddPage( m_pPages[1], "Radar" );
-		AddPage( m_pPages[2], "FX" );
-		AddPage( m_pPages[4], "Misc" );
-		AddPage( m_pAbout, "About" );
+		AddPage( m_pPages[3], "\xD7\xBC\xD0\xC7" );
+		AddPage( m_pPages[0], "\xC4\xA3\xD0\xCD" );
+		AddPage( m_pPages[1], "\xC0\xD7\xB4\xEF" );
+		AddPage( m_pPages[2], "\xCC\xD8\xD0\xA7" );
+		AddPage( m_pPages[4], "\xC6\xE4\xCB\xFB" );
+		AddPage( m_pAbout, "\xB9\xD8\xD3\xDA" );
 		SetApplyButtonVisible( true );
 
 		// bottom left, level with OK / Cancel / Apply
-		m_pUseDefaults = new vgui2::Button( this, "UseDefaults", "Use Defaults" );
+		m_pUseDefaults = new vgui2::Button( this, "UseDefaults", "\xBB\xD6\xB8\xB4\xC4\xAC\xC8\xCF" );
 		m_pUseDefaults->SetCommand( "UseDefaults" );
 		m_pUseDefaults->AddActionSignalTarget( this );
 	}
@@ -1859,6 +1885,7 @@ bool AdvancedOptions_OpenFromGameMenu()
 
 void AdvancedOptions_Init()
 {
+	GS_Patterns_Anchor();	// keep the GSClient pattern blocks linked (never runs them)
 	g_pSizeCvar = gEngfuncs.pfnRegisterVariable( (char*)"cl_advanced_size", (char*)"", FCVAR_ARCHIVE );
 	gEngfuncs.pfnAddCommand( (char*)"cl_advanced", CmdAdvanced );
 }

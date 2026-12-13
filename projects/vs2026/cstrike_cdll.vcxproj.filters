@@ -309,6 +309,12 @@
     <ClCompile Include="..\..\cstrike\cl_dll\saytext.cpp">
       <Filter>Source Files\cstrike\cl_dll</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\cstrike\cl_dll\gs_steam_compat.cpp">
+      <Filter>Source Files\cstrike\cl_dll</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cstrike\cl_dll\gs_patterns.cpp">
+      <Filter>Source Files\cstrike\cl_dll</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\cstrike\cl_dll\ScenarioStatus.cpp">
       <Filter>Source Files\cstrike\cl_dll</Filter>
     </ClCompile>
@@ -846,6 +852,12 @@
       <Filter>Header Files\cstrike\cl_dll</Filter>
     </ClInclude>
     <ClInclude Include="..\..\cstrike\cl_dll\hud.h">
+      <Filter>Header Files\cstrike\cl_dll</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\cstrike\cl_dll\gs_steam_compat.h">
+      <Filter>Header Files\cstrike\cl_dll</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\cstrike\cl_dll\gs_patterns.h">
       <Filter>Header Files\cstrike\cl_dll</Filter>
     </ClInclude>
     <ClInclude Include="..\..\cstrike\cl_dll\hud_iga.h">

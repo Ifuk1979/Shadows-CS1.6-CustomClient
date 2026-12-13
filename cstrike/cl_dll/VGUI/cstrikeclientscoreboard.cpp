@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
+//========= Copyright (c) 1996-2002, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -23,8 +23,7 @@
 #include "r_studioint.h"
 #include "cvardef.h"
 #include "shared_util.h"
-#include "isteamfriends.h"
-#include "isteamutils.h"
+#include "gs_steam_compat.h"
 #include "hud_iga.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -508,13 +507,13 @@ bool CCSClientScoreBoardDialog::GetPlayerScoreInfo( int playerIndex, KeyValues* 
 
 void CCSClientScoreBoardDialog::UpdatePlayerAvatar( int playerIndex, KeyValues* kv )
 {
-	if ( !m_bAvatarColumnEnabled || !kv || !SteamFriends() || !SteamUtils() || !m_pImageList )
+	if ( !m_bAvatarColumnEnabled || !kv || !GS_SteamFriends() || !GS_SteamUtils() || !m_pImageList )
 		return;
 	VGuiLibraryPlayer_t player = gViewPortInterface->GetClientDllInterface()->CallEnghudGetPlayerInfo( playerIndex );
 	CSteamID steamID( player.m_nSteamID );
 	if ( !player.m_nSteamID )
 		return;
-	int avatar = SteamFriends()->GetSmallFriendAvatar( steamID );
+	int avatar = GS_SteamFriends()->GetSmallFriendAvatar( steamID );
 	Avatars& cached = m_iImageAvatars[playerIndex];
 	if ( !m_pImageList->IsValidIndex( cached.m_iImageList ) || cached.m_iImageList == 0 || cached.m_iAvatar != avatar )
 	{

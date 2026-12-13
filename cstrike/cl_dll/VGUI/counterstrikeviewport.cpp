@@ -122,10 +122,11 @@ void CounterStrikeViewport::Start()
 	{
 		m_pTutorWindowManager->m_hardwareMode = IEngineStudio.IsHardware();
 	}
+	// GSClient/RAZER: SteamAPI_Init semantics differ there and failure must
+	// not kill the client; degrade (no Steam features) and continue.
 	if ( !SteamAPI_Init() )
 	{
-		gEngfuncs.Con_DPrintf( "Unable to load steam library.\n" );
-		exit( -1 );
+		gEngfuncs.Con_DPrintf( "Unable to load steam library, continuing without it.\n" );
 	}
 }
 

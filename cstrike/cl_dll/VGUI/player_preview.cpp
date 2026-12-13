@@ -487,7 +487,7 @@ void CPlayerPreview::GetBrowsedName( char* buffer, int size )
 {
 	const BrowsedPlayer& shown = kBrowsed[m_iBrowsed];
 	const char* set = SetOfPath( PlayerPath( m_iPlayerSet, shown.player ) );
-	snprintf( buffer, size, "%s (%s)", shown.name, !strcmp( set, "beta" ) ? "Beta" : !strcmp( set, "retail" ) ? "Retail" : "Original" );
+	snprintf( buffer, size, "%s (%s)", shown.name, !strcmp( set, "beta" ) ? "\xB2\xE2\xCA\xD4\xB0\xE6" : !strcmp( set, "retail" ) ? "\xD5\xFD\xCA\xBD\xB0\xE6" : "\xD4\xAD\xB0\xE6" );
 }
 
 void CPlayerPreview::ApplySchemeSettings( vgui2::IScheme* scheme )
