@@ -47,6 +47,7 @@ extern "C"
 #include "auto_rate.h"
 #include "hit_positions.h"
 #include "author_avatar.h"
+#include "gs_steam_compat.h"
 #include "perf_probe.h"
 #ifdef SHADOWS_PERF_PROBE
 #include <algorithm>
@@ -353,6 +354,7 @@ void CL_LoadParticleMan()
 
 extern "C" int EXPORT Initialize( cl_enginefunc_t* pEnginefuncs, int iVersion )
 {
+	GS_Log( "Initialize: begin" );
 	memcpy( &gEngfuncs, pEnginefuncs, sizeof( cl_enginefunc_t ) );
 
 //	RecClInitialize(pEnginefuncs, iVersion);
@@ -422,6 +424,7 @@ extern "C" int EXPORT Initialize( cl_enginefunc_t* pEnginefuncs, int iVersion )
 	g_pFriendsUser = NULL;
 	g_hTrackerModule = NULL;
 
+	GS_Log( "Initialize: done" );
 	return true;
 }
 
@@ -488,7 +491,9 @@ extern "C" void EXPORT HUD_PlayerMove( playermove_s* move, int server )
 
 extern "C" int EXPORT HUD_VidInit()
 {
+	GS_Log( "HUD_VidInit: begin" );
 	gHUD.VidInit();
+	GS_Log( "HUD_VidInit: gHUD done" );
 	// a new map: the engine calls this from CL_ParseServerInfo on every map / connect / demo start; it never calls
 	// HUD_Reset (hw.so: cl_funcs.pHudResetFunc is only ever written, by LoadInsecureClient)
 	MiscFeatures_VidInit();
@@ -507,13 +512,17 @@ extern "C" void EXPORT HUD_Reset()
 extern "C" void EXPORT HUD_Init()
 {
 //	RecClHudInit();
+	GS_Log( "HUD_Init: begin" );
 	InitInput();
+	GS_Log( "HUD_Init: input done" );
 	gHUD.Init();
+	GS_Log( "HUD_Init: gHUD done" );
 	DownloadInfo_Init();
 	MiscFeatures_Init();
 	AutoRate_Init();
 	MenuBackground_Init();
 	StretchView_Init();
+	GS_Log( "HUD_Init: done" );
 }
 
 extern "C" void EXPORT HUD_Shutdown()

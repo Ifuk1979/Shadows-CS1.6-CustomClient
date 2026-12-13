@@ -46,6 +46,7 @@
 #include "parsemsg.h" // BEGIN_READ, READ_*
 #include "r_studioint.h"
 #include "steam_api.h"
+#include "../gs_steam_compat.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -99,6 +100,7 @@ void CounterStrikeViewport::Initialize( CreateInterfaceFn* factories, int count 
 
 void CounterStrikeViewport::Start()
 {
+	GS_Log( "Viewport Start: begin" );
 	// construct our panels
 	m_pClassMenu = NULL;
 	m_pTeamMenu = new CCSTeamMenu( NULL );
@@ -124,10 +126,12 @@ void CounterStrikeViewport::Start()
 	}
 	// GSClient/RAZER: SteamAPI_Init semantics differ there and failure must
 	// not kill the client; degrade (no Steam features) and continue.
-	if ( !SteamAPI_Init() )
+	GS_Log( "Viewport Start: panels done" );
+	if ( !GS_SteamAPI_InitSafe() )
 	{
 		gEngfuncs.Con_DPrintf( "Unable to load steam library, continuing without it.\n" );
 	}
+	GS_Log( "Viewport Start: done" );
 }
 
 void CounterStrikeViewport::Shutdown()

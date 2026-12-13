@@ -30,3 +30,10 @@
 // null-check, exactly as they did with SteamFriends()/SteamUtils().
 ISteamFriends* GS_SteamFriends();
 ISteamUtils* GS_SteamUtils();
+
+// Startup checkpoint log (cstrike\\shadows_cn.log), flushed per line so a
+// silent crash still leaves the last stage reached.
+void GS_Log( const char* stage );
+// SteamAPI_Init resolved dynamically and SEH-guarded: on GSClient it is
+// untested territory and must never take the client down.
+bool GS_SteamAPI_InitSafe();

@@ -51,6 +51,7 @@
 #include "../stretch_view.h"
 #include "autorate_panel.h"
 #include "../gs_patterns.h"
+#include "../gs_steam_compat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1885,6 +1886,7 @@ bool AdvancedOptions_OpenFromGameMenu()
 
 void AdvancedOptions_Init()
 {
+	GS_Log( "AdvancedOptions_Init" );
 	GS_Patterns_Anchor();	// keep the GSClient pattern blocks linked (never runs them)
 	g_pSizeCvar = gEngfuncs.pfnRegisterVariable( (char*)"cl_advanced_size", (char*)"", FCVAR_ARCHIVE );
 	gEngfuncs.pfnAddCommand( (char*)"cl_advanced", CmdAdvanced );

@@ -58,7 +58,10 @@ int g_gsPatternF = 0;
 int g_gsPatternFlag = 0;
 short g_gsPatternWord = 0;
 short g_gsPatternWord2 = 0;
-void (__cdecl *g_gsPatternFnPtr)() = 0;
+void* GS_Pattern_ReturnPtr();
+// Valid call target in case GSClient ever executes a pattern block
+// through a hook trampoline; calling through NULL would crash.
+void (__cdecl *g_gsPatternFnPtr)() = (void (__cdecl *)())GS_Pattern_ReturnPtr;
 volatile int g_gsPatternGate = 0;
 
 void* GS_Pattern_ReturnPtr()
