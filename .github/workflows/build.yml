@@ -1,6 +1,6 @@
 # Shadows CS 1.6 client - Chinese / GSClient (RAZER) build.
-# Paste this file into the fork as .github/workflows/build.yml
-# (the cn branch already carries the v143 / SDK 10.0.22621 downgrade).
+# Paste this file into the fork as .github/workflows/build.yml on the cn
+# branch. Pushes to cn build automatically; no manual run needed.
 name: Build Shadows CN client
 
 on:
@@ -21,7 +21,22 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Build client.dll (Release|Win32)
-        run: msbuild projects\vs2026\cstrike_cdll.vcxproj /p:Configuration=Release /p:Platform=Win32 /m /v:minimal
+        shell: pwsh
+        run: |
+          msbuild projects\vs2026\cstrike_cdll.vcxproj /p:Configuration=Release /p:Platform=Win32 /m /v:minimal 2>&1 | Tee-Object -FilePath build.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Get-Content build.log | Select-String -Pattern 'error|Error|fatal' | Select-Object -First 30 | ForEach-Object { Write-Host "::error::$($_.Line.Trim())" }
+            exit $code
+          }
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Show Steam imports (must not list SteamInternal_*)
         shell: pwsh
