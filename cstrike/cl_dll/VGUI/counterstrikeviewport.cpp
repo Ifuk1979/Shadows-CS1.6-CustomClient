@@ -92,25 +92,60 @@ CounterStrikeViewport::~CounterStrikeViewport()
 
 void CounterStrikeViewport::Initialize( CreateInterfaceFn* factories, int count )
 {
+	GS_Logf( "Viewport Initialize: begin factories=%p count=%d", (void*)factories, count );
 	TeamFortressViewport::Initialize( factories, count );
-	vgui2::scheme()->LoadSchemeFromFile( "Resource/CareerClientScheme.res", "CareerClientScheme" );
+	GS_Logf( "Viewport Initialize: base done ivgui=%p ipanel=%p surface=%p scheme=%p",
+		(void*)vgui2::ivgui(), (void*)vgui2::ipanel(), (void*)vgui2::surface(), (void*)vgui2::scheme() );
+	if ( vgui2::scheme() )
+		vgui2::scheme()->LoadSchemeFromFile( "Resource/CareerClientScheme.res", "CareerClientScheme" );
+	GS_Log( "Viewport Initialize: scheme done" );
 	FontStyle_LoadScheme();
-	g_pBaseUI = (IBaseUI*)factories[0]( "BaseUI001", NULL );
+	GS_Log( "Viewport Initialize: fontstyle done" );
+	g_pBaseUI = ( factories && count > 0 && factories[0] ) ? (IBaseUI*)factories[0]( "BaseUI001", NULL ) : NULL;
+	GS_Logf( "Viewport Initialize: done BaseUI=%p", (void*)g_pBaseUI );
 }
 
 void CounterStrikeViewport::Start()
 {
-	GS_Log( "Viewport Start: begin" );
+	GS_Logf( "Viewport Start: begin ivgui=%p ipanel=%p surface=%p scheme=%p",
+		(void*)vgui2::ivgui(), (void*)vgui2::ipanel(), (void*)vgui2::surface(), (void*)vgui2::scheme() );
+	if ( !vgui2::ivgui() || !vgui2::ipanel() )
+	{
+		// GSClient/RAZER: engine never handed us usable VGUI2 interfaces
+		// (Initialize not called or version mismatch). Panel ctors would
+		// deref null ivgui()->AllocPanel(); degrade instead of crashing.
+		GS_Log( "Viewport Start: NO VGUI2 interfaces, skipping panels" );
+		return;
+	}
+	__try
+	{
+		StartImpl();
+	}
+	__except ( EXCEPTION_EXECUTE_HANDLER )
+	{
+		GS_Logf( "Viewport Start: EXCEPTION 0x%08lx caught, continuing degraded",
+			(unsigned long)GetExceptionCode() );
+	}
+}
+
+void CounterStrikeViewport::StartImpl()
+{
 	// construct our panels
 	m_pClassMenu = NULL;
+	GS_Log( "Viewport Start: TeamMenu..." );
 	m_pTeamMenu = new CCSTeamMenu( NULL );
 	m_pBuyMenu = NULL; // buy menu needs money info, so create it at the last possible moment
+	GS_Log( "Viewport Start: SetClientDllInterface..." );
 	SetClientDllInterface( &clientInterface );
+	GS_Log( "Viewport Start: base Start..." );
 	TeamFortressViewport::Start();
+	GS_Log( "Viewport Start: base done, BackGround..." );
 	m_pCSBackGround = new CCSBackGroundPanel( NULL );
 	m_pBackGround = m_pCSBackGround;
+	GS_Log( "Viewport Start: SpectatorGUI..." );
 	m_pPrivateSpectatorGUI = new CCSSpectatorGUI( NULL );
-	m_pSpectatorGUI = m_pPrivateSpectatorGUI; // override spectator interface so the viewport uses our spectatorUI
+	m_pSpectatorGUI = m_pPrivateSpectatorGUI;
+	GS_Log( "Viewport Start: ScoreBoard..." );
 	m_pPrivateCSClientScoreBoard = new CCSClientScoreBoardDialog( NULL );
 	m_pClientScoreBoard = m_pPrivateCSClientScoreBoard;
 	m_pCareerRoundEndMenu = NULL;
@@ -120,7 +155,7 @@ void CounterStrikeViewport::Start()
 	m_pBuyPresetEditMenu = NULL;
 	m_pProgressBar = NULL;
 	m_bCenteredPersistentWindows = false;
-	if ( IEngineStudio.IsHardware )
+	if ( IEngineStudio.IsHardware && m_pTutorWindowManager )
 	{
 		m_pTutorWindowManager->m_hardwareMode = IEngineStudio.IsHardware();
 	}

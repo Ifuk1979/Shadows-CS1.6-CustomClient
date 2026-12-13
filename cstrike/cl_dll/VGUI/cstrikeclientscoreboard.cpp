@@ -58,7 +58,7 @@ CCSClientScoreBoardDialog::CCSClientScoreBoardDialog( vgui2::Panel* parent ) : C
 	m_pTaskLabel = new vgui2::Label( this, "TaskLabel", "" );
 	m_pTaskLabel->SetVisible( false );
 	m_pIGA = NULL;
-	m_pIGA = g_pClientIGA->CreatePanel( IGA_SCOREBOARD, this );
+	m_pIGA = g_pClientIGA ? g_pClientIGA->CreatePanel( IGA_SCOREBOARD, this ) : NULL;
 }
 
 //-----------------------------------------------------------------------------
@@ -579,7 +579,7 @@ void CCSClientScoreBoardDialog::Update( const char* servername, bool teamplay, b
 		return;
 
 	bool shown = true;
-	if ( g_pClientIGA->IsPanelReady( IGA_SCOREBOARD, &shown ) && !gViewPortInterface->IsSpectatorGUIVisible() )
+	if ( g_pClientIGA && g_pClientIGA->IsPanelReady( IGA_SCOREBOARD, &shown ) && !gViewPortInterface->IsSpectatorGUIVisible() )
 	{
 		if ( shown )
 		{

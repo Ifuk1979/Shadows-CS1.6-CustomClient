@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
+//========= Copyright (C) 1996-2002, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -38,6 +38,7 @@ public:
 	~CounterStrikeViewport() override;
 	void Initialize( CreateInterfaceFn* factories, int count ) override;
 	void Start() override;
+	void StartImpl();
 	void Shutdown() override;
 	void SetParent( vgui2::VPANEL parent ) override;
 	void HideAllVGUIMenu() override;

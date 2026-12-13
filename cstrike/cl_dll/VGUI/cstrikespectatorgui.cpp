@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
+//========= Copyright (C) 1996-2002, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -32,7 +32,7 @@ CCSSpectatorGUI::CCSSpectatorGUI( vgui2::Panel* parent ) : CSpectatorGUI( parent
 	m_extraInfoWidth = 0;
 	m_pIGA = NULL;
 	m_pTopBar = FindChildByName( "topbar", false );
-	m_pBanner = m_pTopBar->FindChildByName( "banner", false );
+	m_pBanner = m_pTopBar ? m_pTopBar->FindChildByName( "banner", false ) : NULL;
 }
 
 //-----------------------------------------------------------------------------
@@ -72,7 +72,7 @@ void CCSSpectatorGUI::LayoutAd()
 		return;
 
 	bool shown = true;
-	if ( m_pTopBar && g_pClientIGA->IsPanelReady( IGA_SPECTATOR, &shown ) )
+	if ( m_pTopBar && g_pClientIGA && g_pClientIGA->IsPanelReady( IGA_SPECTATOR, &shown ) )
 	{
 		if ( shown )
 		{

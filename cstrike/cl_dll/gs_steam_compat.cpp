@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include <stdio.h>
+#include <stdarg.h>
 
 void GS_Log( const char* stage )
 {
@@ -13,6 +14,16 @@ void GS_Log( const char* stage )
 		return;
 	fprintf( f, "[%lu] %s\n", (unsigned long)GetTickCount(), stage );
 	fclose( f );
+}
+
+void GS_Logf( const char* fmt, ... )
+{
+	char buf[512];
+	va_list ap;
+	va_start( ap, fmt );
+	vsnprintf( buf, sizeof( buf ), fmt, ap );
+	va_end( ap );
+	GS_Log( buf );
 }
 
 namespace

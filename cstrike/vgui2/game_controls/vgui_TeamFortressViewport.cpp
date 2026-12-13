@@ -30,6 +30,7 @@
 #include "vgui/IScheme.h"
 #include "IGameUIFuncs.h"
 #include "keys.h"
+#include "gs_steam_compat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,38 +128,58 @@ TeamFortressViewport::~TeamFortressViewport()
 	}
 }
 
-void TeamFortressViewport::Initialize( CreateInterfaceFn* factories, int )
+void TeamFortressViewport::Initialize( CreateInterfaceFn* factories, int count )
 {
+	GS_Logf( "TFViewport Initialize: begin factories=%p count=%d", (void*)factories, count );
 	m_FactoryList[0] = Sys_GetFactoryThis();
 	m_FactoryList[1] = factories[0];
 	m_FactoryList[2] = factories[1];
 	m_FactoryList[3] = factories[2];
 	m_FactoryList[4] = factories[3];
-	vgui2::VGuiControls_Init( "ClientUI", m_FactoryList, 5 );
-	vgui2::scheme()->LoadSchemeFromFile( "Resource/ClientScheme.res", "ClientScheme" );
-	vgui2::scheme()->LoadSchemeFromFile( "Resource/TutorScheme.res", "TutorScheme" );
-	gameuifuncs = (IGameUIFuncs*)factories[0]( "VENGINE_GAMEUIFUNCS_VERSION001", NULL );
+	GS_Logf( "TFViewport Initialize: VGuiControls_Init=%d ivgui=%p ipanel=%p surface=%p scheme=%p",
+		(int)vgui2::VGuiControls_Init( "ClientUI", m_FactoryList, 5 ),
+		(void*)vgui2::ivgui(), (void*)vgui2::ipanel(), (void*)vgui2::surface(), (void*)vgui2::scheme() );
+	if ( vgui2::scheme() )
+	{
+		vgui2::scheme()->LoadSchemeFromFile( "Resource/ClientScheme.res", "ClientScheme" );
+		vgui2::scheme()->LoadSchemeFromFile( "Resource/TutorScheme.res", "TutorScheme" );
+	}
+	GS_Log( "TFViewport Initialize: schemes done" );
+	gameuifuncs = ( factories && factories[0] ) ? (IGameUIFuncs*)factories[0]( "VENGINE_GAMEUIFUNCS_VERSION001", NULL ) : NULL;
+	GS_Logf( "TFViewport Initialize: done gameuifuncs=%p", (void*)gameuifuncs );
 }
 
 void TeamFortressViewport::Start()
 {
+	GS_Log( "TFViewport Start: BackGround..." );
 	m_pBackGround = new CBackGroundPanel( NULL );
 	m_pBackGround->SetZPos( -20 ); // send it to the back 
 	m_pBackGround->SetVisible( false );
+	GS_Log( "TFViewport Start: ScoreBoard..." );
 	m_pPrivateClientScoreBoard = new CClientScoreBoardDialog( NULL );
 	m_pPrivateClientScoreBoard->MakeReadyForUse();
 	m_pClientScoreBoard = m_pPrivateClientScoreBoard;
+	GS_Log( "TFViewport Start: MOTD..." );
 	m_pMOTD = new CClientMOTD( NULL );
+	GS_Log( "TFViewport Start: SpectatorGUI..." );
 	m_pPrivateSpectatorGUI = new CSpectatorGUI( NULL );
 	m_pSpectatorGUI = m_pPrivateSpectatorGUI;
+	GS_Log( "TFViewport Start: TeamMenu..." );
 	m_pTeamMenu = new CTeamMenu( NULL );
+	GS_Log( "TFViewport Start: ClassMenu..." );
 	m_pClassMenu = new CClassMenu( NULL, true );
+	GS_Log( "TFViewport Start: SpecHelp..." );
 	m_pSpecHelp = new CSpecHelpWindow( NULL, m_pSpectatorGUI );
+	GS_Log( "TFViewport Start: ClassHelp..." );
 	m_pClassHelp = new CVGUITextWindow( NULL );
+	GS_Log( "TFViewport Start: MapBriefing..." );
 	m_pMapBriefing = new CVGUITextWindow( NULL );
+	GS_Log( "TFViewport Start: TutorWindowManager..." );
 	m_pTutorWindowManager = new TutorWindowManager;
 	m_iCurrentTeamNumber = 0;
+	GS_Log( "TFViewport Start: CommandMenu..." );
 	m_pCommandMenu = new CCommandMenu( NULL, "commandmenu.txt" );
+	GS_Log( "TFViewport Start: HideAll+Reset..." );
 	HideAllVGUIMenu();
 	m_pClientScoreBoard->Reset();
 	m_iGotAllMOTD = 1;
@@ -169,6 +190,7 @@ void TeamFortressViewport::Start()
 	m_szServerName[0] = 0;
 	memset( m_sTeamNames, 0, sizeof( m_sTeamNames ) );
 	m_bInitialized = true;
+	GS_Log( "TFViewport Start: done" );
 }
 
 void TeamFortressViewport::Shutdown()
